@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Relatório de Análise de Risco — Exemplos Simulados</title>
+  <style>
+    :root {
+      --bg: #f3f6f4;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --accent: #0f766e;
+      --accent-ink: #ffffff;
+      --ok-bg: #dcfce7;
+      --ok-ink: #14532d;
+      --mid-bg: #fef3c7;
+      --mid-ink: #78350f;
+      --bad-bg: #fee2e2;
+      --bad-ink: #7f1d1d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .banner {
+      background: #134e4a;
+      color: #f0fdfa;
+      font-size: 12px;
+      padding: 8px 16px;
+    }
+    header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 16px;
+    }
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    .hdr-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    select, button {
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    select {
+      background: #1e293b;
+      color: #ffffff;
+      border: 1px solid #475569;
+    }
+    button.btn {
+      background: #f1f5f9;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    button.btn.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+    main {
+      padding: 18px 0 36px;
+      display: grid;
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    h1, h2, h3 { margin: 0 0 8px; }
+    p { margin: 0 0 10px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .kpi {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .kpi-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 9px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #0f172a;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    table.kv th {
+      background: #f1f5f9;
+      color: #334155;
+      width: 34%;
+    }
+    .sub-list {
+      margin: 6px 0 0;
+      padding-left: 16px;
+    }
+    .sub-list li { margin-bottom: 3px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      margin-left: 6px;
+    }
+    .b-baixo, .b-pos { background: var(--ok-bg); color: var(--ok-ink); }
+    .b-medio { background: var(--mid-bg); color: var(--mid-ink); }
+    .b-alto, .b-neg { background: var(--bad-bg); color: var(--bad-ink); }
+    .summary-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 13px;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff; }
+      .card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <strong>Aviso de demonstração:</strong> Dados <strong>simulados/fictícios</strong> para teste da interface (3 exemplos completos: Cerrado/GO, Pará/PA e Mato Grosso/MT).
+  </div>
+
+  <header>
+    <div class="wrap hdr-row">
+      <div>
+        <h1 style="font-size:20px;">Relatório de Análise de Risco</h1>
+        <p id="hdr-meta" style="font-size:12px;color:#cbd5e1;margin:0;"></p>
+      </div>
+      <div class="controls no-print">
+        <label for="caso-select" style="font-size:12px;font-weight:700;color:#5eead4;">Exemplo:</label>
+        <select id="caso-select">
+          <option value="cerrado">Caso 1 · Cerrado (GO · Dono PF · Com Plano)</option>
+          <option value="para">Caso 2 · Pará / Amazônia (PA · Dono PJ · Sem Plano)</option>
+          <option value="mt">Caso 3 · Transição MT (MT · Dono PF · Com Plano)</option>
+        </select>
+        <button type="button" id="toggle-plano" class="btn">Alternar Plano de Contingência</button>
+        <button type="button" id="reset-caso" class="btn primary">Resetar</button>
+        <button type="button" onclick="window.print()" class="btn">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- TOPO / RESUMO DO PARECER E SCORE -->
+    <section class="card" aria-labelledby="t-topo">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;">Topo · Resumo do Parecer e do Score de Risco</div>
+          <h2 id="t-topo" style="font-size:20px;"></h2>
+          <p id="topo-rec" class="muted" style="margin:0;"></p>
+        </div>
+        <span id="topo-badge" class="badge b-medio">--</span>
+      </div>
+      <div class="kpis">
+        <div class="kpi">
+          <div class="kpi-lbl">Score Consolidado</div>
+          <div id="kpi-score" class="kpi-val">--/100</div>
+          <div id="kpi-parecer" class="muted" style="font-size:12px;margin-top:4px;"></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Bioma &amp; Área</div>
+          <div id="kpi-bioma" class="kpi-val">--</div>
+          <div id="kpi-coords" class="muted" style="font-size:12px;margin-top:4px;"></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Plano de Contingência (Pragas e Doenças)</div>
+          <div id="kpi-plano" class="kpi-val">--</div>
+          <div id="kpi-plano-efeito" class="muted" style="font-size:12px;margin-top:4px;"></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Restauradora × Dono da Terra</div>
+          <div id="kpi-partes" class="kpi-val" style="font-size:14px;">--</div>
+          <div id="kpi-titularidade" class="muted" style="font-size:12px;margin-top:4px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 1: DADOS DO PROPONENTE (EMPRESA RESTAURADORA) -->
+    <section class="card" aria-labelledby="t-s1">
+      <h2 id="t-s1">Seção 1 — Dados do Proponente do Projeto (Empresa Restauradora)</h2>
+      <p class="muted">Cadastro, governança e capacidade operacional da empresa executora (separada do proprietário da área).</p>
+      <div class="grid-2">
+        <div class="table-wrap">
+          <table class="kv"><tbody id="tb-restauradora"></tbody></table>
+        </div>
+        <div class="table-wrap">
+          <table class="kv"><tbody id="tb-escopo"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 2: DADOS DO DONO DA TERRA -->
+    <section class="card" aria-labelledby="t-s2">
+      <h2 id="t-s2">Seção 2 — Dados do Dono da Terra (Empresa ou Pessoa Física)</h2>
+      <p class="muted">Titularidade do imóvel, cadastro ambiental e vínculo jurídico com a empresa restauradora.</p>
+      <div class="table-wrap">
+        <table class="kv"><tbody id="tb-dono"></tbody></table>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 3: METODOLOGIA -->
+    <section class="card" aria-labelledby="t-s3">
+      <h2 id="t-s3">Seção 3 — Metodologia (Coleta e Análise de Dados Secundários Públicos)</h2>
+      <p id="met-intro" class="muted"></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:22%;">Eixo</th>
+              <th style="width:30%;">Bases Públicas Utilizadas</th>
+              <th style="width:48%;">Cruzamento com Projeto / Coordenadas / Bioma</th>
+            </tr>
+          </thead>
+          <tbody id="tb-metodologia"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 4: ANÁLISE DE RISCO (TABELA DE 4 COLUNAS) -->
+    <section class="card" aria-labelledby="t-s4">
+      <h2 id="t-s4">Seção 4 — Análise de Risco (Tabela de 4 Colunas)</h2>
+      <p class="muted">Cruzamento dos 5 componentes e subcomponentes entre dados do projeto e bases secundárias por coordenada/bioma.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:22%;">1. Lista dos 5 Componentes &amp; Subcomponentes</th>
+              <th style="width:25%;">2. Dados do Projeto</th>
+              <th style="width:26%;">3. Dados das Bases (Coordenadas / Bioma)</th>
+              <th style="width:27%;">4. Análise de Risco (Projeto × Bases)</th>
+            </tr>
+          </thead>
+          <tbody id="tb-matriz"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 5: RESUMO FINAL -->
+    <section class="card" aria-labelledby="t-s5">
+      <h2 id="t-s5">Seção 5 — Resumo Final da Análise de Riscos</h2>
+      <div id="resumo-final" class="summary-box"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const DADOS_RELATORIO = {
+        cerrado: {
+          titulo: "Projeto Planalto Verde — Caso 1 (Cerrado · Simulado)",
+          sub: "Bioma Cerrado · Alto Paraíso/GO · Coords: -14.1320, -47.5110 (fictício)",
+          coords: "-14.1320, -47.5110 (GO · fictício)",
+          bioma: "Cerrado",
+          areaHa: 1950,
+          temPlanoContingencia: true,
+          scoresBase: { usoPressao: 44, topografia: 30, fogo: 58, pragasDoencas: 26, conflitosFundiarios: 32 },
+          restauradora: [
+            ["Razão social", "Cerrado Vivo Restauração Ltda. (fictício)"],
+            ["CNPJ", "39.412.880/0001-19 (fictício)"],
+            ["Tempo de existência", "6 anos (abertura em 19/04/2020 · fictício)"],
+            ["Capital social", "R$ 2.100.000,00 (fictício)"],
+            ["Quadro societário", "Lucas Mendes (50%) e Helena Rocha (50%) (fictício)"],
+            ["Quadro de funcionários", "16 diretos + 20 brigadistas/coletores sazonais (fictício)"],
+            ["Contrato social / Estatuto", "Contrato social registrado; governança operacional anexada (fictício)"]
+          ],
+          escopo: [
+            ["Descrição curta", "Restauração de 1.950 ha no Cerrado (GO) com semeadura direta de nativas, aceiros preventivos e manejo adaptativo (fictício)."],
+            ["Área (ha) / Prazo / Bioma", "1.950 ha · 6 anos (2 anos implantação + 4 anos manutenção) · Cerrado (fictício)"],
+            ["Técnica / Nº de espécies", "Sementes + mudas + manejo · 48 espécies nativas (fictício)"],
+            ["Performance · Água / Solo", "Água: estiagem marcada, CWD -410 mm/ano · Solo: latossolo em pastagem corrigida (fictício)"],
+            ["Performance · Fertilizante / Sol / Mão de obra", "Fertilizante: correção pontual/orgânica · Sol: alta radiação · Mão de obra: brigada treinada (fictício)"]
+          ],
+          donoTerra: [
+            ["Tipo de titularidade", "Pessoa Física (fictício)"],
+            ["Nome / Razão social e CPF / CNPJ", "Antônio Carlos Nogueira · CPF ***.209.441-** (fictício)"],
+            ["CAR", "GO-5200550-91A4E20B77C148D2A019F441082C3310 (Ativo · fictício)"],
+            ["Polígono / Coordenadas / Talhões", "1.950 ha · -14.1320, -47.5110 · Talhões CE-1 a CE-4 (fictício)"],
+            ["Situação documental / Vínculo", "Matrícula regularizada e contrato de cessão de uso para restauração por 6 anos (fictício)"]
+          ],
+          componentes: [
+            {
+              id: "usoPressao",
+              nome: "1. Uso e pressão antrópica",
+              sub: ["Uso do solo (MapBiomas)", "OpenStreetMaps", "Dados demográficos (IBGE)", "Brigadas de incêndio (SIPAM)"],
+              projeto: "1.950 ha em pastagem convertida; 16 diretos + 20 sazonais; aceiros de borda e cerca perimetral (fictício).",
+              bases: "MapBiomas: 66% pastagem/mosaico, 21% vegetação secundária; OSM: vicinal a 3,2 km; IBGE: 5,1 hab/km²; SIPAM: apoio regional e focos sazonais.",
+              analise: "Risco moderado: acesso próximo e histórico sazonal exigem manutenção contínua de aceiros (fictício)."
+            },
+            {
+              id: "topografia",
+              nome: "2. Topografia",
+              sub: ["Elevação (SRTM - EROS)", "Declividade (EROS)", "Cosseno de vertente (aspect_cos - EROS)", "Seno de vertente (aspect_sin - EROS)"],
+              projeto: "Talhões CE-1 a CE-4 com semeadura direta, curvas de nível e conservação de solo (fictício).",
+              bases: "SRTM/EROS: 890–1.140 m; declividade média 8,1%; aspect_cos +0,22; aspect_sin -0,14.",
+              analise: "Risco baixo-moderado: chapada com declives suaves, sem restrição severa de relevo (fictício)."
+            },
+            {
+              id: "fogo",
+              nome: "3. Fogo",
+              sub: ["Distância centro urbano", "Presença de animais", "Linha de transmissão", "Vias de acesso", "Histórico de raios", "Sistema de monitoramento", "Brigada de incêndio"],
+              projeto: "Brigada própria na seca, aceiros duplos, torres de vigia e controle de gado no entorno (fictício).",
+              bases: "Distância urbana ~24 km; sem linha interna; INMET: ~155 dias de seca; CWD -410 mm/ano; CHELSA: 22,8 °C / 1.490 mm/ano.",
+              analise: "Risco moderado-alto: estiagem longa do Cerrado exige prontidão rigorosa contra incêndios (fictício)."
+            },
+            {
+              id: "pragasDoencas",
+              nome: "4. Pragas e doenças",
+              sub: ["Plano de contingência"],
+              projeto: "48 espécies nativas; Plano de contingência ativo com monitoramento fitossanitário e quarentena de mudas (fictício).",
+              bases: "BDIA/Dinerstein: Savana Arborizada; MODIS NDVI 0,55 / EVI 0,37; UFMG biomassa ~44 t/ha.",
+              analise: "Base de cruzamento para o efeito +/- do Plano de contingência (fictício)."
+            },
+            {
+              id: "conflitosFundiarios",
+              nome: "5. Conflitos fundiários",
+              sub: ["Título da terra", "Requerimento de desapropriação", "INCRA", "PICTs e comunidade do entorno"],
+              projeto: "Dono PF com matrícula e CAR ativo; sem desapropriação declarada; diálogo com vizinhos (fictício).",
+              bases: "Sem sobreposição direta em INCRA ou PICTs na simulação; conferência cartorial recomendada.",
+              analise: "Risco baixo: cenário fundiário aderente, sujeito a checagem documental final (fictício)."
+            }
+          ],
+          resumo: {
+            riscos: "Estiagem prolongada (~155 dias), CWD de -410 mm/ano e pressão de fogo no Cerrado.",
+            mitigacoes: "Brigada treinada, aceiros duplos e Plano de contingência ativo (efeito POSITIVO em Pragas e doenças).",
+            recomendacao: "Aprovar com condicionantes de monitoramento de fogo na seca e auditoria cartorial periódica (simulado)."
+          }
+        },
+
+        para: {
+          titulo: "Projeto Xingu Verde — Caso 2 (Pará · Simulado)",
+          sub: "Bioma Amazônia · Altamira/PA · Coords: -3.2150, -52.2100 (fictício)",
+          coords: "-3.2150, -52.2100 (PA · fictício)",
+          bioma: "Amazônia",
+          areaHa: 4800,
+          temPlanoContingencia: false,
+          scoresBase: { usoPressao: 68, topografia: 54, fogo: 72, pragasDoencas: 78, conflitosFundiarios: 75 },
+          restauradora: [
+            ["Razão social", "Xingu Verde Recuperação Ambiental Ltda. (fictício)"],
+            ["CNPJ", "51.204.889/0001-12 (fictício)"],
+            ["Tempo de existência", "3 anos (abertura em 08/11/2023 · fictício)"],
+            ["Capital social", "R$ 600.000,00 (fictício)"],
+            ["Quadro societário", "2 sócios · validação documental em curso (fictício)"],
+            ["Quadro de funcionários", "9 colaboradores diretos (fictício)"],
+            ["Contrato social / Estatuto", "Contrato social registrado; sem comitê formalizado (fictício)"]
+          ],
+          escopo: [
+            ["Descrição curta", "Recuperação de 4.800 ha no Pará com RNA, mudas e sementes; sem plano de contingência no cenário base (fictício)."],
+            ["Área (ha) / Prazo / Bioma", "4.800 ha · 5 anos (2 anos implantação + 3 anos manutenção) · Amazônia (fictício)"],
+            ["Técnica / Nº de espécies", "RNA + mudas + sementes · 38 espécies nativas (fictício)"],
+            ["Performance · Água / Solo", "Água: CWD -380 mm/ano · Solo: trechos compactados em área alterada (fictício)"],
+            ["Performance · Fertilizante / Sol / Mão de obra", "Fertilizante: sem plano consolidado · Sol: alta exposição · Mão de obra: equipe reduzida (fictício)"]
+          ],
+          donoTerra: [
+            ["Tipo de titularidade", "Pessoa Jurídica / Empresa (fictício)"],
+            ["Nome / Razão social e CPF / CNPJ", "Fazendas Vale do Xingu S.A. · CNPJ 29.540.118/0001-77 (fictício)"],
+            ["CAR", "PA-1500602-71C02A99D31144B89E102245A6619F08 (Pendência de análise · fictício)"],
+            ["Polígono / Coordenadas / Talhões", "4.800 ha · -3.2150, -52.2100 · Talhões BX-1 a BX-4 (fictício)"],
+            ["Situação documental / Vínculo", "Contrato de arrendamento/restauração em análise documental (fictício)"]
+          ],
+          componentes: [
+            {
+              id: "usoPressao",
+              nome: "1. Uso e pressão antrópica",
+              sub: ["Uso do solo (MapBiomas)", "OpenStreetMaps", "Dados demográficos (IBGE)", "Brigadas de incêndio (SIPAM)"],
+              projeto: "4.800 ha com 9 diretos; área alterada extensa e vínculo em análise (fictício).",
+              bases: "MapBiomas: 81% pastagem/alterada, 12% secundária; OSM: ramais próximos; IBGE: ocupação ativa; SIPAM: maior distância e focos.",
+              analise: "Risco alto: grande extensão, equipe reduzida e pressão de acesso no entorno (fictício)."
+            },
+            {
+              id: "topografia",
+              nome: "2. Topografia",
+              sub: ["Elevação (SRTM - EROS)", "Declividade (EROS)", "Cosseno de vertente (aspect_cos - EROS)", "Seno de vertente (aspect_sin - EROS)"],
+              projeto: "RNA + mudas + sementes em encostas e áreas compactadas (fictício).",
+              bases: "SRTM/EROS: 95–260 m; declividade média 12,4%; aspect_cos -0,18; aspect_sin +0,41.",
+              analise: "Risco médio-alto: declividade e orientação de vertentes elevam o esforço operacional (fictício)."
+            },
+            {
+              id: "fogo",
+              nome: "3. Fogo",
+              sub: ["Distância centro urbano", "Presença de animais", "Linha de transmissão", "Vias de acesso", "Histórico de raios", "Sistema de monitoramento", "Brigada de incêndio"],
+              projeto: "Animais em trechos não cercados; sem brigada própria estruturada (fictício).",
+              bases: "Distância urbana ~19 km; múltiplos acessos; INMET: ~130 dias de seca; CWD -380 mm/ano; CHELSA: 27,1 °C / 1.720 mm/ano.",
+              analise: "Risco alto: déficit hídrico, acessos e ausência de brigada elevam o risco de fogo (fictício)."
+            },
+            {
+              id: "pragasDoencas",
+              nome: "4. Pragas e doenças",
+              sub: ["Plano de contingência"],
+              projeto: "38 espécies nativas; sem Plano de contingência no cenário base (fictício).",
+              bases: "BDIA/Dinerstein: Floresta Ombrófila / transição; MODIS NDVI 0,48 / EVI 0,33; UFMG biomassa ~52 t/ha.",
+              analise: "Base de cruzamento para o efeito +/- do Plano de contingência (fictício)."
+            },
+            {
+              id: "conflitosFundiarios",
+              nome: "5. Conflitos fundiários",
+              sub: ["Título da terra", "Requerimento de desapropriação", "INCRA", "PICTs e comunidade do entorno"],
+              projeto: "Dono PJ com CAR em pendência de análise e contrato sob revisão (fictício).",
+              bases: "Pendência no CAR e verificação fundiária/INCRA e de PICTs/entorno na simulação.",
+              analise: "Risco alto: exige saneamento documental e fundiário antes da decisão (fictício)."
+            }
+          ],
+          resumo: {
+            riscos: "Pendência no CAR, revisão do vínculo com dono PJ, estação seca de ~130 dias e ausência de Plano de contingência (efeito NEGATIVO).",
+            mitigacoes: "Implantar Plano de contingência (efeito POSITIVO em Pragas e doenças), ampliar equipe e regularizar o CAR.",
+            recomendacao: "Não recomendar sem saneamento prévio de pendências fundiárias e operacionais (simulado)."
+          }
+        },
+
+        mt: {
+          titulo: "Projeto Araguaia Nativo — Caso 3 (Transição MT · Simulado)",
+          sub: "Bioma Cerrado/Amazônia · Querência/MT · Coords: -12.6080, -52.1780 (fictício)",
+          coords: "-12.6080, -52.1780 (MT · fictício)",
+          bioma: "Cerrado (Transição)",
+          areaHa: 2600,
+          temPlanoContingencia: true,
+          scoresBase: { usoPressao: 49, topografia: 28, fogo: 62, pragasDoencas: 27, conflitosFundiarios: 41 },
+          restauradora: [
+            ["Razão social", "Araguaia BioRestauração S.A. (fictício)"],
+            ["CNPJ", "45.908.112/0001-66 (fictício)"],
+            ["Tempo de existência", "5 anos (abertura em 02/09/2021 · fictício)"],
+            ["Capital social", "R$ 3.400.000,00 (fictício)"],
+            ["Quadro societário", "Patrícia Lima (60%) e Eduardo Reis (40%) (fictício)"],
+            ["Quadro de funcionários", "22 diretos + 28 operadores sazonais (fictício)"],
+            ["Contrato social / Estatuto", "Estatuto social vigente com comitê de compliance ambiental (fictício)"]
+          ],
+          escopo: [
+            ["Descrição curta", "Recuperação de 2.600 ha em zona de transição no MT com muvuca de sementes, mudas e monitoramento remoto (fictício)."],
+            ["Área (ha) / Prazo / Bioma", "2.600 ha · 6 anos (2 anos implantação + 4 anos manutenção) · Cerrado (Transição) (fictício)"],
+            ["Técnica / Nº de espécies", "Sementes + mudas + manejo · 52 espécies nativas (fictício)"],
+            ["Performance · Água / Solo", "Água: CWD -360 mm/ano · Solo: recuperação de compactação com cobertura (fictício)"],
+            ["Performance · Fertilizante / Sol / Mão de obra", "Fertilizante: remineralizadores pontuais · Sol: manejo em faixas · Mão de obra: equipe e brigada treinadas (fictício)"]
+          ],
+          donoTerra: [
+            ["Tipo de titularidade", "Pessoa Física (fictício)"],
+            ["Nome / Razão social e CPF / CNPJ", "Beatriz Almeida Campos · CPF ***.774.120-** (fictício)"],
+            ["CAR", "MT-5107040-18C77B91A20446F39D881209C4410E55 (Ativo · fictício)"],
+            ["Polígono / Coordenadas / Talhões", "2.600 ha · -12.6080, -52.1780 · Talhões MT-1 a MT-4 (fictício)"],
+            ["Situação documental / Vínculo", "Matrícula averbada e contrato de parceria florestal de 6 anos registrado (fictício)"]
+          ],
+          componentes: [
+            {
+              id: "usoPressao",
+              nome: "1. Uso e pressão antrópica",
+              sub: ["Uso do solo (MapBiomas)", "OpenStreetMaps", "Dados demográficos (IBGE)", "Brigadas de incêndio (SIPAM)"],
+              projeto: "2.600 ha em áreas de pastagem; 22 diretos + 28 sazonais; faixas de contenção (fictício).",
+              bases: "MapBiomas: 74% pastagem/mosaico, 17% secundária; OSM: rodovia a 6,1 km; IBGE: 4,2 hab/km²; SIPAM: brigada a 41 km.",
+              analise: "Risco moderado: boa estrutura operacional compensa parcialmente a distância da brigada SIPAM (fictício)."
+            },
+            {
+              id: "topografia",
+              nome: "2. Topografia",
+              sub: ["Elevação (SRTM - EROS)", "Declividade (EROS)", "Cosseno de vertente (aspect_cos - EROS)", "Seno de vertente (aspect_sin - EROS)"],
+              projeto: "Muvuca mecanizada e plantio de mudas em relevo suave (fictício).",
+              bases: "SRTM/EROS: 310–420 m; declividade média 5,8%; aspect_cos +0,31; aspect_sin +0,09.",
+              analise: "Risco baixo: baixa declividade facilita operações e reduz erosão (fictício)."
+            },
+            {
+              id: "fogo",
+              nome: "3. Fogo",
+              sub: ["Distância centro urbano", "Presença de animais", "Linha de transmissão", "Vias de acesso", "Histórico de raios", "Sistema de monitoramento", "Brigada de incêndio"],
+              projeto: "Cercamento perimetral, aceiros e monitoramento por satélite na seca (fictício).",
+              bases: "Distância urbana ~31 km; linha de transmissão a 8 km; INMET: ~145 dias de seca; CWD -360 mm/ano; CHELSA: 25,4 °C / 1.620 mm/ano.",
+              analise: "Risco moderado-alto: proximidade de linha de transmissão e seca de ~145 dias pedem vigilância redobrada (fictício)."
+            },
+            {
+              id: "pragasDoencas",
+              nome: "4. Pragas e doenças",
+              sub: ["Plano de contingência"],
+              projeto: "52 espécies nativas; Plano de contingência ativo com vistorias trimestrais (fictício).",
+              bases: "BDIA/Dinerstein: Contato Cerrado-Amazônia; MODIS NDVI 0,57 / EVI 0,39; UFMG biomassa ~56 t/ha.",
+              analise: "Base de cruzamento para o efeito +/- do Plano de contingência (fictício)."
+            },
+            {
+              id: "conflitosFundiarios",
+              nome: "5. Conflitos fundiários",
+              sub: ["Título da terra", "Requerimento de desapropriação", "INCRA", "PICTs e comunidade do entorno"],
+              projeto: "Dono PF com CAR ativo e parceria registrada; acompanhamento de limites com entorno (fictício).",
+              bases: "Sem sobreposição direta declarada na simulação; validação de confrontações recomendada.",
+              analise: "Risco moderado: requer revisão periódica de confrontações e entorno (fictício)."
+            }
+          ],
+          resumo: {
+            riscos: "Estiagem de ~145 dias, CWD de -360 mm/ano e atenção a confrontações na zona de transição.",
+            mitigacoes: "Relevo suave, equipe dimensionada e Plano de contingência ativo (efeito POSITIVO em Pragas e doenças).",
+            recomendacao: "Aprovar com condicionantes de plano de combate a incêndios e checagem de confrontações (simulado)."
+          }
+        }
+      };
+
+      const METODOLOGIA = [
+        ["Uso e pressão antrópica", "MapBiomas (uso do solo), OpenStreetMaps, IBGE (dados demográficos), SIPAM (brigadas de incêndio)", "Cruzamento do polígono com uso do solo, malha viária, densidade populacional e cobertura de incêndios."],
+        ["Topografia", "SRTM - EROS (elevação), EROS (declividade), aspect_cos, aspect_sin", "Extração de altitude, inclinação e orientação de vertentes nas coordenadas do projeto."],
+        ["Vegetação", "MODIS (VIs e evapo), MapBiomas (vegetação secundária), UFMG (biomassa/seca), BDIA + Dinerstein 2017", "Comparação do vigor vegetativo, cobertura secundária e fitofisionomia com as espécies declaradas."],
+        ["Variável climática", "CHELSA (variáveis bioclimáticas), TerraClimate (CWD), INMET (duração da estação seca)", "Avaliação de sazonalidade, déficit hídrico e janela de estiagem para calibrar fogo e estresse."],
+        ["Bases complementares", "CAR/SICAR, INCRA, bases fundiárias/territoriais e registros de plano de contingência", "Validação de titularidade, sobreposições/PICTs, conflitos fundiários e efeito +/- de pragas e doenças."]
+      ];
+
+      const state = { caso: "cerrado", planoOverride: null };
+      const clamp = (n, min, max) => Math.max(min, Math.min(max, Math.round(n)));
+
+      function nivel(score) {
+        if (score < 35) return { label: "Baixo risco", cls: "badge b-baixo", rec: "Recomendação: Prosseguir com monitoramento padrão (simulado)." };
+        if (score < 65) return { label: "Médio risco", cls: "badge b-medio", rec: "Recomendação: Condicionar à mitigação e validação documental (simulado)." };
+        return { label: "Alto risco", cls: "badge b-alto", rec: "Recomendação: Reter/não recomendar até saneamento prévio (simulado)." };
+      }
+
+      function renderRows(tbodyId, rows) {
+        document.getElementById(tbodyId).innerHTML = rows
+          .map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`)
+          .join("");
+      }
+
+      function render() {
+        const d = DADOS_RELATORIO[state.caso] || DADOS_RELATORIO.cerrado;
+        const temPlano = state.planoOverride !== null ? state.planoOverride : d.temPlanoContingencia;
+
+        const scores = {
+          usoPressao: clamp(d.scoresBase.usoPressao, 5, 99),
+          topografia: clamp(d.scoresBase.topografia, 5, 99),
+          fogo: clamp(d.scoresBase.fogo + (temPlano ? -5 : 5), 5, 99),
+          pragasDoencas: clamp(temPlano ? 24 : 78, 5, 99),
+          conflitosFundiarios: clamp(d.scoresBase.conflitosFundiarios, 5, 99)
+        };
+
+        const geral = clamp(
+          scores.usoPressao * 0.22 +
+          scores.topografia * 0.14 +
+          scores.fogo * 0.22 +
+          scores.pragasDoencas * 0.16 +
+          scores.conflitosFundiarios * 0.26,
+          5,
+          99
+        );
+
+        const nv = nivel(geral);
+        const restMap = Object.fromEntries(d.restauradora);
+        const donoMap = Object.fromEntries(d.donoTerra);
+
+        document.getElementById("hdr-meta").textContent = d.sub;
+        document.getElementById("t-topo").textContent = d.titulo;
+        document.getElementById("topo-rec").textContent = nv.rec;
+
+        const badge = document.getElementById("topo-badge");
+        badge.textContent = nv.label;
+        badge.className = nv.cls;
+
+        document.getElementById("kpi-score").textContent = `${geral}/100`;
+        document.getElementById("kpi-parecer").textContent = `Parecer: ${nv.label}`;
+        document.getElementById("kpi-bioma").textContent = `${d.bioma} · ${d.areaHa.toLocaleString("pt-BR")} ha`;
+        document.getElementById("kpi-coords").textContent = `Coords: ${d.coords}`;
+
+        const kpiPlano = document.getElementById("kpi-plano");
+        kpiPlano.textContent = temPlano ? "Com Plano (+)" : "Sem Plano (-)";
+        kpiPlano.style.color = temPlano ? "var(--ok-ink)" : "var(--bad-ink)";
+        document.getElementById("kpi-plano-efeito").textContent = temPlano
+          ? "Efeito positivo em Pragas e doenças"
+          : "Efeito negativo em Pragas e doenças";
+
+        document.getElementById("kpi-partes").textContent =
+          `${restMap["Razão social"] || "--"} × ${donoMap["Nome / Razão social e CPF / CNPJ"] || "--"}`;
+        document.getElementById("kpi-titularidade").textContent =
+          `Dono da terra: ${donoMap["Tipo de titularidade"] || "--"}`;
+
+        renderRows("tb-restauradora", d.restauradora);
+        renderRows("tb-escopo", d.escopo);
+        renderRows("tb-dono", d.donoTerra);
+
+        document.getElementById("met-intro").textContent =
+          "Os dados secundários públicos são extraídos para as coordenadas e o bioma do projeto e cruzados com o cadastro, a área e a performance declarados.";
+        document.getElementById("tb-metodologia").innerHTML = METODOLOGIA
+          .map(([eixo, bases, desc]) => `<tr><td><strong>${eixo}</strong></td><td>${bases}</td><td>${desc}</td></tr>`)
+          .join("");
+
+        document.getElementById("tb-matriz").innerHTML = d.componentes
+          .map((c) => {
+            const sc = scores[c.id];
+            const cNv = nivel(sc);
+            let extraBadge = "";
+            let textoAnalise = c.analise;
+
+            if (c.id === "pragasDoencas") {
+              extraBadge = temPlano
+                ? '<span class="badge b-pos">Efeito Positivo (+Plano)</span>'
+                : '<span class="badge b-neg">Efeito Negativo (-Sem plano)</span>';
+              textoAnalise = temPlano
+                ? `Efeito POSITIVO (Plano de contingência presente): reduz o risco fitossanitário. ${c.analise}`
+                : `Efeito NEGATIVO (Sem plano de contingência): eleva o risco fitossanitário. ${c.analise}`;
+            }
+
+            const subs = `<ul class="sub-list">${c.sub.map((s) => `<li>${s}</li>`).join("")}</ul>`;
+            return `
+              <tr>
+                <td><strong>${c.nome}</strong><span class="${cNv.cls}">${sc}/100</span>${subs}</td>
+                <td>${c.projeto}</td>
+                <td>${c.bases}</td>
+                <td><div style="margin-bottom:5px;"><span class="${cNv.cls}">${cNv.label}</span>${extraBadge}</div>${textoAnalise}</td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        const planoTxt = temPlano
+          ? "Plano de contingência ATIVO (efeito POSITIVO em Pragas e doenças)."
+          : "Plano de contingência AUSENTE (efeito NEGATIVO em Pragas e doenças).";
+
+        document.getElementById("resumo-final").innerHTML = `
+          <p><strong>Parecer consolidado:</strong> <span class="${nv.cls}">${nv.label} (${geral}/100)</span> · ${planoTxt}</p>
+          <p><strong>Principais riscos:</strong> ${d.resumo.riscos}</p>
+          <p><strong>Pontos positivos / mitigação:</strong> ${d.resumo.mitigacoes}</p>
+          <p style="margin:0;"><strong>Condicionantes / próximos passos:</strong> ${d.resumo.recomendacao}</p>
+        `;
+      }
+
+      document.getElementById("caso-select").addEventListener("change", (e) => {
+        state.caso = e.target.value;
+        state.planoOverride = null;
+        render();
+      });
+
+      document.getElementById("toggle-plano").addEventListener("click", () => {
+        const atual = state.planoOverride !== null ? state.planoOverride : DADOS_RELATORIO[state.caso].temPlanoContingencia;
+        state.planoOverride = !atual;
+        render();
+      });
+
+      document.getElementById("reset-caso").addEventListener("click", () => {
+        state.planoOverride = null;
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
